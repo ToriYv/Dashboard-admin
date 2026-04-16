@@ -1,0 +1,61 @@
+version: '3.8'
+
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: nuxt_postgres
+    environment:
+      POSTGRES_DB: nuxtapp
+      POSTGRES_USER: user
+      POSTGRES_PASSWORD: password
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U user -d nuxtapp"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - nuxt_network
+
+  pgadmin:
+    image: dpage/pgadmin4:8
+    container_name: nuxt_pgadmin
+    environment:
+      PGADMIN_DEFAULT_EMAIL: ${PGADMIN_DEFAULT_EMAIL}
+      PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_DEFAULT_PASSWORD}
+    ports:
+      - "5050:5050"
+    depends_on:
+      - db
+    networks:
+      - nuxt_network
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: nuxt_app
+    ports:
+      - "3000:3000"
+    environment:
+      DATABASE_URL: ${DATABASE_URL}
+      NUXT_PORT: ${NUXT_PORT}
+      NUXT_HOST: ${NUXT_HOST}
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - nuxt_network
+    #volumes:
+      #- .:/app
+      #- /app/node_modules
+
+networks:
+  nuxt_network:
+    driver: bridge
+
+volumes:
+  postgres_data:

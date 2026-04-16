@@ -1,0 +1,72 @@
+# Nuxt dev/build outputs
+/output/
+/data/
+/.nuxt/
+/.nitro/
+/.cache/
+/dist/
+/build/
+
+# Node dependencies
+/node_modules/
+
+# Logs
+/logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Misc
+.DS_Store
+.fleet
+.idea/
+.vscode/
+*.swp
+*.swo
+Thumbs.db
+
+# Local env files
+.env
+.env.*
+!.env.example
+
+# Coverage files
+/coverage/
+*.coverage
+
+# Testing
+test-output/
+
+# IDE/Editor files
+.vscode/
+*.sublime-project
+*.sublime-workspace
+
+# Prisma
+/app/generated/prisma/
+
+# Lock files
+pnpm-lock.yaml
+package-lock.json
+yarn.lock
+
+# Docker
+.dockerignore
+
+# OS generated files
+ehthumbs.db
+*.DS_Store?
+
+# Explicit directory exclusions for IDE indexing
+**/.nuxt/**
+**/.nitro/**
+**/.cache/**
+**/node_modules/**
+**/dist/**
+**/build/**
+**/coverage/**
+**/logs/**
+**/test-output/**
+**/.output/**
+**/.data/**
