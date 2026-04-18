@@ -1,5 +1,11 @@
 <script setup lang="ts">
 // Заглушка дашборда
+
+// Глобальный middleware auth.global.ts уже обеспечивает защиту админ-маршрутов
+definePageMeta({
+  layout: 'default'
+})
+
 const stats = [
   { name: 'Всего постов', value: '24', icon: '📝' },
   { name: 'Пользователи', value: '12', icon: '👥' },

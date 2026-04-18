@@ -1,55 +1,74 @@
-import { ref, computed } from 'vue';
+import { computed } from 'vue';
 import { useRouter } from 'vue-router';
+import { useAuthStore } from '../stores/auth';
+
+// Типы для API ответов
+interface RegisterResponse {
+  message: string;
+  user?: {
+    id: string;
+    email: string;
+    role: string;
+  };
+}
+
+interface LoginResponse {
+  message: string;
+  user: {
+    id: string;
+    email: string;
+    role: string;
+  };
+  token?: string;
+}
+
+interface SessionResponse {
+  user: {
+    id: string;
+    email: string;
+    role: string;
+  } | null;
+}
+
+interface SessionUser {
+  id: string;
+  email: string;
+  role: string;
+}
 
 export const useAuth = () => {
   const router = useRouter();
-  const token = ref<string | null>(null);
-  const user = ref<any>(null);
+  const authStore = useAuthStore();
   
   // Проверка аутентификации
-  const isAuthenticated = computed(() => {
-    return !!token.value;
-  });
+  const isAuthenticated = computed(() => authStore.isAuthenticated);
   
   // Роль пользователя
-  const userRole = computed(() => {
-    return user.value?.role || null;
-  });
+  const userRole = computed(() => authStore.user?.role || null);
   
   // Регистрация
   const register = async (email: string, password: string, role: string = 'USER') => {
-    try {
-      const response = await $fetch('/api/auth/register', {
-        method: 'POST',
-        body: { email, password, role },
-        credentials: 'include'
-      });
-      
-      return response;
-    } catch (error) {
-      throw error;
-    }
+    const response = await $fetch<RegisterResponse>('/api/auth/register', {
+      method: 'POST',
+      body: { email, password, role },
+      credentials: 'include'
+    });
+    
+    return response;
   };
   
   // Вход в систему
   const login = async (email: string, password: string) => {
-    try {
-      const response: any = await $fetch('/api/auth/login', {
-        method: 'POST',
-        body: { email, password },
-        credentials: 'include'
-      });
-      
-      // Данные пользователя возвращаются сервером
-      user.value = response.user;
-      
-      // Проверяем сессию для подтверждения аутентификации
-      await checkAuth();
-      
-      return response;
-    } catch (error) {
-      throw error;
-    }
+    const response = await $fetch<LoginResponse>('/api/auth/login', {
+      method: 'POST',
+      body: { email, password },
+      credentials: 'include'
+    });
+    
+    // Сохраняем данные пользователя
+    authStore.setUser(response.user, response.token || 'authenticated');
+    
+    return response;
   };
   
   // Выход из системы
@@ -63,35 +82,23 @@ export const useAuth = () => {
       // Игнорируем ошибки при выходе
       console.warn('Logout error:', error);
     } finally {
-      token.value = null;
-      user.value = null;
+      authStore.logout();
       router.push('/auth/login');
     }
   };
   
   // Проверка аутентификации при загрузке приложения
   const checkAuth = async () => {
-    try {
-      // Проверка сессии через сервер
-      const response: any = await $fetch('/api/auth/session', {
-        credentials: 'include'
-      });
-      
-      if (response.user) {
-        user.value = response.user;
-        // Устанавливаем флаг аутентификации
-        token.value = 'authenticated';
-      }
-    } catch (error) {
-      // Если сессия недействительна, очищаем данные
-      token.value = null;
-      user.value = null;
+    const response = await $fetch<SessionResponse>('/api/auth/session', {
+      credentials: 'include'
+    });
+    
+    if (response.user) {
+      authStore.setUser(response.user, 'authenticated');
     }
   };
   
   return {
-    token,
-    user,
     isAuthenticated,
     userRole,
     register,

@@ -1,16 +1,12 @@
 <script setup lang="ts">
-// Защита маршрута через middleware
+// Глобальный middleware auth.global.ts уже обеспечивает защиту админ-маршрутов
 definePageMeta({
-  middleware: 'auth'
-});
+  layout: 'default'
+})
 
-// Использование composable для аутентификации
-const { userRole } = useAuth();
-
-// Проверка прав доступа
-const hasAccess = computed(() => {
-  return userRole.value === 'ADMIN';
-});
+// Импорт composables
+import { ref, onMounted } from 'vue';
+import { navigateTo } from '#app';
 
 // Данные для таблицы пользователей
 const users = [
@@ -89,7 +85,7 @@ const deleteUser = (id: number) => {
 </script>
 
 <template>
-  <div v-if="hasAccess" class="p-6">
+  <div class="p-6">
     <div class="flex justify-between items-center mb-8">
       <h1 class="text-2xl font-bold text-gray-900">Управление пользователями</h1>
       <button 
@@ -107,33 +103,7 @@ const deleteUser = (id: number) => {
       </div>
       <div class="p-6">
         <UTable :data="users" :columns="columns" :loading="loading" />
-        
-        <!-- Действия для каждой строки -->
-        <div 
-          v-for="(row, index) in users" 
-          :key="index"
-          class="absolute right-4 top-1/2 -translate-y-1/2 flex space-x-2"
-        >
-          <button 
-            @click="editUser(row.id)"
-            class="text-indigo-600 hover:text-indigo-900"
-          >
-            Редактировать
-          </button>
-          <button 
-            v-if="row.role !== 'ADMIN'" 
-            @click="deleteUser(row.id)"
-            class="text-red-600 hover:text-red-900"
-          >
-            Удалить
-          </button>
-        </div>
       </div>
     </div>
-  </div>
-  
-  <div v-else>
-    <h1 class="text-2xl font-bold text-gray-900">Доступ запрещен</h1>
-    <p>У вас нет прав для управления пользователями.</p>
   </div>
 </template>

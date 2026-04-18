@@ -1,16 +1,12 @@
 <script setup lang="ts">
-// Защита маршрута через middleware
+// Глобальный middleware auth.global.ts уже обеспечивает защиту админ-маршрутов
 definePageMeta({
-  middleware: 'auth'
-});
+  layout: 'default'
+})
 
-// Использование composable для аутентификации
-const { userRole } = useAuth();
-
-// Проверка прав доступа
-const hasAccess = computed(() => {
-  return userRole.value === 'ADMIN';
-});
+// Импорт composables
+import { ref } from 'vue';
+import { navigateTo } from '#app';
 
 // Данные формы
 const form = ref({
@@ -92,6 +88,16 @@ const handleSubmit = async () => {
   }
 };
 
+// Переключение тега
+const toggleTag = (tagId: string) => {
+  const index = form.value.tagIds.indexOf(tagId);
+  if (index === -1) {
+    form.value.tagIds.push(tagId);
+  } else {
+    form.value.tagIds.splice(index, 1);
+  }
+};
+
 // Сброс формы
 const resetForm = () => {
   form.value = {
@@ -106,7 +112,7 @@ const resetForm = () => {
 </script>
 
 <template>
-  <div v-if="hasAccess" class="p-6">
+  <div class="p-6">
     <div class="flex justify-between items-center mb-8">
       <h1 class="text-2xl font-bold text-gray-900">Создание нового поста</h1>
       <NuxtLink 
@@ -234,10 +240,5 @@ const resetForm = () => {
         </form>
       </div>
     </div>
-  </div>
-  
-  <div v-else>
-    <h1 class="text-2xl font-bold text-gray-900">Доступ запрещен</h1>
-    <p>У вас нет прав для создания постов.</p>
   </div>
 </template>

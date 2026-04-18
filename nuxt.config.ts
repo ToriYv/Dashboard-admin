@@ -1,5 +1,8 @@
 // https://nuxt.com/docs/api/configuration/nuxt-config
+import tsconfigPaths from 'vite-tsconfig-paths';
+
 export default defineNuxtConfig({
+  modules: ['@pinia/nuxt'],
   pages: true,
   devServer: {
     host: 'localhost',
@@ -7,26 +10,39 @@ export default defineNuxtConfig({
   },
   // Настройка маршрутов
   routeRules: {
-    '/': { redirect: '/login' },
-    '/index': { redirect: '/login' }
+    '/': { redirect: '/auth/login' },
+    '/index': { redirect: '/auth/login' },
+    '/login': { redirect: '/auth/login' }
   },
   compatibilityDate: '2025-07-15',
-  devtools: { enabled: true },
+  devtools: { enabled: false },
+  imports: {
+    autoImport: true,
+    dirs: [
+      'composables',
+      'stores'
+    ]
+  },
+  vite: {
+    optimizeDeps: {
+      include: [
+        '@vue/devtools-core',
+        '@vue/devtools-kit',
+      ]
+    },
+    plugins: [
+      tsconfigPaths()
+    ]
+  },
   nitro: {
     rollupConfig: {
       external: ['@prisma/client']
     },
     cors: true,
-    routeRules: {
-      '/**': {
-        cors: true
-      }
-    },
     devProxy: {
       '/api': {
-        target: 'http://localhost:3000',
-        changeOrigin: true,
-        pathRewrite: { '^/api': '' }
+        target: 'http://localhost:3001',
+        changeOrigin: true
       }
     }
   },
@@ -35,6 +51,7 @@ export default defineNuxtConfig({
   },
   alias: {
     '@generated/prisma': './app/generated/prisma/index.ts',
-    '@': './'
+    '@': './app',
+    '~': './app'
   }
 })

@@ -1,6 +1,11 @@
 <script setup lang="ts">
 // Компонент страницы "О нас"
 const title = ref('About Us');
+
+// Использование default layout
+definePageMeta({
+  layout: 'default'
+})
 </script>
 
 <template>
